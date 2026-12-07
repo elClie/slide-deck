@@ -1,0 +1,30 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <!-- Image-only A4 pages: every PDF viewer shows exactly what Chrome rendered -->
+    <style>
+      @page {
+        size: A4;
+        margin: 0;
+      }
+      html,
+      body {
+        margin: 0;
+      }
+      img {
+        display: block;
+        width: 210mm;
+        height: 297mm;
+        break-after: page;
+      }
+      img:last-child {
+        break-after: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <img src="out/page-1.jpg" alt="Word cloud" />
+    <img src="out/page-2.jpg" alt="Vocabulary highlight" />
+  </body>
+</html>

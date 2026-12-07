@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Eastern Civilization — Word Cloud</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Marcellus&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        background: #1a1238;
+      }
+      body {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .page {
+        position: relative;
+        width: 210mm;
+        height: 297mm;
+        overflow: hidden;
+        margin: 0 auto;
+        background: #1f1650;
+      }
+      @media screen and (min-width: 820px) {
+        body {
+          padding: 24px 0;
+        }
+        .page + .page {
+          margin-top: 24px;
+        }
+      }
+      @media print {
+        .page + .page {
+          break-before: page;
+        }
+      }
+
+      .mural {
+        position: absolute;
+        inset: 0;
+        background: url("assets/mural-bg.jpg") center / cover no-repeat;
+      }
+
+      .cloud-fit {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+      }
+      .cloud {
+        width: 1024px;
+        height: 1024px;
+      }
+      .cloud svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        filter: drop-shadow(0 0 5px rgba(255, 248, 250, 0.95)) drop-shadow(0 0 16px rgba(255, 236, 248, 0.7));
+      }
+      .cloud image {
+        display: none;
+      }
+      .cloud path {
+        paint-order: stroke;
+        stroke: rgba(255, 250, 246, 0.95);
+        stroke-width: 3px;
+        stroke-linejoin: round;
+        vector-effect: non-scaling-stroke;
+      }
+
+      .masthead {
+        position: absolute;
+        top: 3.2%;
+        left: 0;
+        right: 0;
+        text-align: center;
+      }
+      .masthead-title {
+        font-family: "Cinzel", serif;
+        font-weight: 700;
+        font-size: 46px;
+        letter-spacing: 0.06em;
+        color: #ffe9b8;
+        -webkit-text-stroke: 5px #1c0e52;
+        paint-order: stroke fill;
+      }
+      .masthead-sub {
+        margin-top: 4px;
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-weight: 700;
+        font-size: 25px;
+        color: #f3ecff;
+        -webkit-text-stroke: 4px #1c0e52;
+        paint-order: stroke fill;
+      }
+
+      .orb-eyebrow {
+        position: absolute;
+        white-space: nowrap;
+        font-family: "Cinzel", serif;
+        font-weight: 700;
+        font-size: 20px;
+        letter-spacing: 0.16em;
+        color: #ffd98a;
+        -webkit-text-stroke: 4px #1c0e52;
+        paint-order: stroke fill;
+      }
+
+      .orb {
+        position: absolute;
+        aspect-ratio: 1;
+      }
+      .orb-art {
+        position: absolute;
+        inset: -20%;
+        width: 140%;
+        height: 140%;
+        overflow: visible;
+        filter: drop-shadow(0 8px 22px rgba(26, 10, 82, 0.5));
+      }
+      .orb-title {
+        position: absolute;
+        transform: translateX(-50%);
+        text-align: center;
+        white-space: nowrap;
+      }
+      .title {
+        font-family: "Cinzel", serif;
+        font-weight: 700;
+        font-size: 52px;
+        line-height: 1.06;
+        color: #ffffff;
+        letter-spacing: 0.03em;
+        -webkit-text-stroke: 5px #2a1478;
+        paint-order: stroke fill;
+      }
+      .divider {
+        position: relative;
+        width: 62%;
+        height: 1px;
+        margin: 16px auto 16px;
+        background: linear-gradient(90deg, transparent, #e7cf98, transparent);
+      }
+      .divider::after {
+        content: "✦";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -55%);
+        font-size: 13px;
+        color: #ffd98a;
+      }
+      .why {
+        position: absolute;
+        text-align: right;
+        text-wrap: balance;
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-weight: 700;
+        font-size: 23px;
+        line-height: 1.26;
+        color: #ffffff;
+        -webkit-text-stroke: 4px #2a1478;
+        paint-order: stroke fill;
+      }
+      .why-label {
+        display: block;
+        margin-bottom: 4px;
+        font-family: "Cinzel", serif;
+        font-style: normal;
+        font-size: 0.78em;
+        letter-spacing: 0.08em;
+        color: #ffd98a;
+      }
+
+      /* Page 2 — vocabulary highlight */
+      .hl-page {
+        background: linear-gradient(180deg, #f7eff8 0%, #efe4f4 55%, #e6daf1 100%);
+      }
+      .hl-sky {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 20%;
+        background: url("assets/mural-bg.jpg") center 8% / cover no-repeat;
+      }
+      .hl-sky::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -1px;
+        height: 38%;
+        background: linear-gradient(180deg, rgba(247, 239, 248, 0), #f7eff8);
+      }
+      .hl-web {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .hl-title {
+        position: absolute;
+        top: 4.4%;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-family: "Cinzel", serif;
+        font-weight: 700;
+        font-size: 40px;
+        letter-spacing: 0.06em;
+        color: #ffe9b8;
+        -webkit-text-stroke: 5px #1c0e52;
+        paint-order: stroke fill;
+      }
+      .hl-body {
+        position: absolute;
+        left: 6%;
+        right: 6%;
+        top: 14.5%;
+        bottom: 7%;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .hl-group {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .hl-label {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-family: "Cinzel", serif;
+        font-weight: 700;
+        font-size: 15px;
+        letter-spacing: 0.22em;
+        color: #4a2f7e;
+      }
+      .hl-label::before,
+      .hl-label::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, #d9b878, transparent);
+      }
+      .hl-seal {
+        display: grid;
+        place-items: center;
+        width: 26px;
+        height: 26px;
+        border-radius: 5px;
+        background: #b2354f;
+        color: #fff4e0;
+        font-family: "Songti SC", "Hiragino Mincho ProN", serif;
+        font-size: 15px;
+        letter-spacing: 0;
+        transform: rotate(-5deg);
+      }
+      .hl-cards {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px 14px;
+      }
+      .card {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        padding: 14px 14px 12px;
+        background: rgba(255, 251, 247, 0.94);
+        border: 1px solid rgba(214, 190, 140, 0.75);
+        border-radius: 10px;
+        box-shadow: 0 6px 16px rgba(74, 42, 110, 0.14);
+      }
+      .card-icon {
+        flex: 0 0 92px;
+        height: 92px;
+        align-self: center;
+        border-radius: 50%;
+        background-image: url("assets/highlight-icons.jpg");
+        background-repeat: no-repeat;
+        box-shadow:
+          0 0 0 3px #ffffff,
+          0 0 0 4.5px #e3c98f,
+          0 4px 10px rgba(74, 42, 110, 0.25);
+      }
+      /* Outside art, softened toward the sheet's pastel lavender watercolor look */
+      .card-icon.photo {
+        position: relative;
+        overflow: hidden;
+        background-image: none;
+      }
+      .card-icon.photo::before,
+      .card-icon.photo::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+      }
+      .card-icon.photo::before {
+        background: var(--src) var(--pos) / var(--size) no-repeat;
+        filter: saturate(0.9) contrast(0.92) brightness(1.08) sepia(0.06);
+      }
+      .card-icon.photo::after {
+        background:
+          radial-gradient(circle at 50% 45%, rgba(232, 216, 246, 0) 55%, rgba(232, 216, 246, 0.55) 100%),
+          linear-gradient(160deg, rgba(196, 168, 232, 0.16), rgba(255, 206, 222, 0.12));
+        mix-blend-mode: screen;
+      }
+      .card-body {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .card-word {
+        font-family: "Marcellus", serif;
+        font-size: 21px;
+        line-height: 1.1;
+        color: #2a1b5e;
+        padding-bottom: 4px;
+        border-bottom: 1.5px solid #e3c98f;
+      }
+      .card-facts {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .card-facts li {
+        position: relative;
+        padding-left: 13px;
+        font-family: "Cormorant Garamond", serif;
+        font-weight: 600;
+        font-size: 16px;
+        line-height: 1.2;
+        color: #3a2a62;
+      }
+      .card-facts li::before {
+        content: "✦";
+        position: absolute;
+        left: 0;
+        top: 2px;
+        font-size: 9px;
+        color: #d39a3e;
+      }
+      .hl-grass {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 5.5%;
+        background: url("assets/mural-bg.jpg") center 100% / cover no-repeat;
+      }
+    </style>
+  </head>
+  <body>
+    <section class="page" id="cloud-page">
+      <div class="mural"></div>
+      <header class="masthead">
+        <h1 class="masthead-title">Eastern Civilization</h1>
+        <p class="masthead-sub">Welcome to our cultural world: the heritage of Japan and China</p>
+      </header>
+      <div class="cloud-fit" id="cloud-fit"><div class="cloud" id="cloud"></div></div>
+      <div class="orb" id="orb">
+        <svg class="orb-art" viewBox="-80 -80 560 560" aria-hidden="true">
+          <defs>
+            <radialGradient id="orb-fill" cx="46%" cy="40%" r="62%">
+              <stop offset="0" stop-color="#7f73ff" />
+              <stop offset="0.35" stop-color="#5f4be6" />
+              <stop offset="0.72" stop-color="#4126b8" />
+              <stop offset="1" stop-color="#2b1283" />
+            </radialGradient>
+            <radialGradient id="orb-rim" cx="50%" cy="50%" r="50%">
+              <stop offset="0.74" stop-color="#16064a" stop-opacity="0" />
+              <stop offset="0.93" stop-color="#16064a" stop-opacity="0.35" />
+              <stop offset="1" stop-color="#16064a" stop-opacity="0.7" />
+            </radialGradient>
+            <radialGradient id="orb-halo" cx="50%" cy="50%" r="50%">
+              <stop offset="0.7" stop-color="#8a6bff" stop-opacity="0.45" />
+              <stop offset="1" stop-color="#8a6bff" stop-opacity="0" />
+            </radialGradient>
+            <radialGradient id="spark-fill" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="#ffd58a" />
+              <stop offset="0.35" stop-color="#fbb24c" />
+              <stop offset="1" stop-color="#f39a33" />
+            </radialGradient>
+            <linearGradient id="orb-gold" gradientUnits="userSpaceOnUse" x1="0" y1="-60" x2="400" y2="460">
+              <stop offset="0" stop-color="#fbe5b4" />
+              <stop offset="0.5" stop-color="#f4d095" />
+              <stop offset="1" stop-color="#eebd78" />
+            </linearGradient>
+            <filter id="dry" x="-5%" y="-5%" width="110%" height="110%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.5" numOctaves="2" seed="5" result="noise" />
+              <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.2 2.85" result="mask" />
+              <feComposite in="SourceGraphic" in2="mask" operator="in" />
+            </filter>
+            <filter id="rough" x="-10%" y="-10%" width="120%" height="120%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" />
+              <feDisplacementMap in="SourceGraphic" scale="3" />
+            </filter>
+            <clipPath id="orb-clip"><circle cx="200" cy="200" r="198" /></clipPath>
+          </defs>
+
+          <circle cx="200" cy="200" r="246" fill="url(#orb-halo)" />
+            <g id="orbit-back" fill="url(#orb-gold)" opacity="0.65" filter="url(#dry)"></g>
+
+          <circle cx="200" cy="200" r="200" fill="url(#orb-fill)" />
+          <g clip-path="url(#orb-clip)">
+            <path
+              d="M200 58 Q 216 184 342 200 Q 216 216 200 342 Q 184 216 58 200 Q 184 184 200 58 Z"
+              fill="#c9c2ff"
+              opacity="0.09"
+              transform="rotate(16 200 200)"
+            />
+            <path d="M40 250 C 120 180, 250 300, 370 170" fill="none" stroke="#b9b0ff" stroke-width="16" opacity="0.07" />
+            <path d="M60 300 C 150 230, 260 330, 380 230" fill="none" stroke="#b9b0ff" stroke-width="6" opacity="0.06" />
+            <ellipse cx="140" cy="92" rx="120" ry="44" fill="#ffffff" opacity="0.07" transform="rotate(-30 140 92)" />
+            <ellipse cx="300" cy="330" rx="70" ry="22" fill="#ffffff" opacity="0.04" transform="rotate(-38 300 330)" />
+          </g>
+          <circle cx="200" cy="200" r="200" fill="url(#orb-rim)" />
+          <g id="orb-stars"></g>
+
+          <g filter="url(#rough)">
+            <circle cx="200" cy="200" r="197" fill="none" stroke="#2a0f7a" stroke-width="9" />
+            <circle cx="200" cy="200" r="191" fill="none" stroke="#6a4fe0" stroke-width="2" opacity="0.6" />
+          </g>
+          <g fill="none" stroke="#e9cf96" stroke-linecap="round" opacity="0.6">
+            <path d="M 200 22 A 178 178 0 0 1 368 140" stroke-width="1.4" />
+            <path d="M 376 190 A 178 178 0 0 1 250 371" stroke-width="1.1" />
+            <path d="M 196 378 A 178 178 0 0 1 24 228" stroke-width="1.4" />
+            <path d="M 26 160 A 178 178 0 0 1 150 29" stroke-width="1.1" />
+          </g>
+
+          <g id="orbit-front" fill="url(#orb-gold)" filter="url(#dry)"></g>
+          <g id="orb-sparks"></g>
+        </svg>
+        <div class="orb-eyebrow" id="orb-eyebrow">Group Introduction</div>
+        <div class="orb-title" id="orb-title">
+          <h2 class="title">Cultural<br />Kaleidoscope</h2>
+          <div class="divider"></div>
+        </div>
+        <p class="why" id="orb-why">
+          <span class="why-label">Why this topic?</span>
+          We chose Japan and China for their rich histories and distinctive identities. Comparing them helps us value
+          cultural diversity, broaden our knowledge, and see why traditions are worth preserving.
+        </p>
+      </div>
+    </section>
+
+    <section class="page hl-page" id="highlight-page">
+      <svg class="hl-web" viewBox="0 0 794 1123" preserveAspectRatio="none" aria-hidden="true">
+        <g fill="none" stroke="#ffffff" stroke-width="1.2" opacity="0.8">
+          <path d="M794 300 L 520 520 M794 420 L 560 560 M794 560 L 600 600 M794 700 L 610 650" />
+          <path d="M700 380 Q 660 470 690 560 M740 340 Q 690 470 720 610" />
+          <path d="M0 640 L 230 760 M0 760 L 200 820 M0 880 L 210 860" />
+          <path d="M90 690 Q 120 770 90 860" />
+        </g>
+      </svg>
+      <div class="hl-sky"></div>
+      <h2 class="hl-title">Vocabulary Highlight</h2>
+      <div class="hl-body" id="hl-body"></div>
+      <div class="hl-grass"></div>
+    </section>
+
+    <script>
+      // Word cloud generated on WordClouds.com; inlined so its paths can take CSS styling
+      async function loadCloud() {
+        const svg = await (await fetch("assets/wordcloud.svg")).text();
+        document.getElementById("cloud").innerHTML = svg.slice(svg.indexOf("<svg"));
+        await document.fonts.load('700 40px "Cinzel"');
+        await document.fonts.ready;
+        fitCloud();
+      }
+
+      // Page-fraction box the crescent must fill; past ~15° of tilt the words get hard to read
+      const CLOUD_BOX = { x0: 0.02, y0: 0.015, x1: 0.98, y1: 0.975 };
+      const ANGLE = 15;
+      // Orb center (page fractions) and diameter (fraction of page width)
+      // titleY: vertical center of the orb's title, as a fraction of the orb's diameter
+      const ORB = { cx: 0.83, cy: 0.5, d: 0.7, titleY: 0.26 };
+      // Space kept between text and the page's right edge, px
+      const EDGE = 26;
+      // Star trails around the sphere (sphere radius is 200 in its SVG units). Each is an arc from the star
+      // at t0 to the tail at t1 on its ellipse. `front` is the sign of sin(t) on the near side of the sphere
+      // (0 = never behind it); `curl` is the side the brush hooks around the star.
+      const ORBITS = [
+        { rx: 240, ry: 60, rot: 55, front: 1, t0: Math.PI, t1: -0.35, w: 7, spark: 32, curl: 1 },
+        { rx: 185, ry: 70, rot: -32, front: 1, t0: Math.PI, t1: -0.4, w: 5.5, spark: 20, curl: -1 },
+        { rx: 330, ry: 300, rot: 0, front: 0, t0: -0.5 * Math.PI, t1: -0.72 * Math.PI, w: 3.6, spark: 15, curl: 1 },
+        { rx: 262, ry: 262, rot: 0, front: 0, t0: -0.46 * Math.PI, t1: -0.62 * Math.PI, w: 2.8, spark: 11, curl: -1 },
+      ];
+      // Small glints, in sphere SVG units: x, y, size, color
+      const TWINKLES = [
+        [22, -52, 6, "#eef3ff"],
+        [150, -125, 5, "#ffd58a"],
+        [262, -112, 4, "#eef3ff"],
+        [96, -6, 3.5, "#ffd58a"],
+        [262, 112, 4, "#eef3ff"],
+        [112, 338, 5, "#eef3ff"],
+        [58, 150, 3, "#ffd58a"],
+        [228, 304, 3.5, "#eef3ff"],
+      ];
+
+      // Rotate the crescent, then scale it to the largest size that fits CLOUD_BOX
+      function fitCloud() {
+        const page = document.getElementById("cloud-page");
+        const fit = document.getElementById("cloud-fit");
+        const cloud = document.getElementById("cloud");
+        const paths = [...cloud.querySelectorAll("path")];
+        const W = page.clientWidth;
+        const H = page.clientHeight;
+        const box = { x0: CLOUD_BOX.x0 * W, y0: CLOUD_BOX.y0 * H, x1: CLOUD_BOX.x1 * W, y1: CLOUD_BOX.y1 * H };
+
+        const bounds = () => {
+          const pr = page.getBoundingClientRect();
+          const u = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+          for (const p of paths) {
+            const r = p.getBoundingClientRect();
+            if (!r.width) continue;
+            u.x0 = Math.min(u.x0, r.left - pr.left);
+            u.y0 = Math.min(u.y0, r.top - pr.top);
+            u.x1 = Math.max(u.x1, r.right - pr.left);
+            u.y1 = Math.max(u.y1, r.bottom - pr.top);
+          }
+          return u;
+        };
+
+        fit.style.transform = "none";
+        const angle = Number(new URLSearchParams(location.search).get("angle") ?? ANGLE);
+        cloud.style.transform = `rotate(${angle}deg)`;
+        const u = bounds();
+        const s = Math.min((box.x1 - box.x0) / (u.x1 - u.x0), (box.y1 - box.y0) / (u.y1 - u.y0));
+        const tx = (box.x0 + box.x1) / 2 - (s * (u.x0 + u.x1)) / 2;
+        // Sit on the bottom edge so the masthead keeps the top of the page
+        const ty = box.y1 - s * u.y1;
+        fit.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
+
+        const orb = document.getElementById("orb");
+        const d = ORB.d * W;
+        const left = ORB.cx * W - d / 2;
+        Object.assign(orb.style, {
+          width: d + "px",
+          left: left + "px",
+          top: ORB.cy * H - d / 2 + "px",
+        });
+
+        // Title centers on the sphere, shrinking until it clears the page edge
+        const titleBox = document.getElementById("orb-title");
+        const title = titleBox.querySelector(".title");
+        const maxTitleW = 2 * (W - EDGE * 0.6 - (left + d / 2));
+        title.style.fontSize = "100px";
+        const size = Math.min(52, (100 * maxTitleW) / title.scrollWidth);
+        title.style.fontSize = size + "px";
+        Object.assign(titleBox.style, {
+          left: d / 2 + "px",
+          top: d * ORB.titleY - titleBox.offsetHeight / 2 + "px",
+        });
+
+        // The why-line hugs the page's right edge and may run past the sphere, as on the Alice plate
+        // Eyebrow floats just above the sphere, centered on it unless that would run off the page
+        const eyebrow = document.getElementById("orb-eyebrow");
+        const ebW = eyebrow.offsetWidth;
+        Object.assign(eyebrow.style, {
+          left: Math.min(d / 2 - ebW / 2, W - EDGE - left - ebW) + "px",
+          top: -eyebrow.offsetHeight - d * 0.03 + "px",
+        });
+
+        const why = document.getElementById("orb-why");
+        const whyW = W * 0.6;
+        Object.assign(why.style, {
+          width: whyW + "px",
+          left: W - EDGE - left - whyW + "px",
+          top: d * ORB.titleY + titleBox.offsetHeight / 2 + d * 0.015 + "px",
+        });
+        window.__cloud = { angle, scale: s, titleSize: size };
+      }
+
+      function orbRand(seed) {
+        return () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      }
+
+      // Glitter: dense dust along the rim, a few motes spilling outside it
+      function sprinkleOrbStars() {
+        const rand = orbRand(7);
+        let html = "";
+        for (let i = 0; i < 260; i++) {
+          const ang = rand() * Math.PI * 2;
+          const rim = rand() < 0.75;
+          const rad = rim ? 176 + rand() * 34 : 40 + rand() * 140;
+          const r = rim ? 0.4 + rand() * 1.3 : 0.5 + rand() * 1.1;
+          const x = 200 + Math.cos(ang) * rad;
+          const y = 200 + Math.sin(ang) * rad;
+          const fill = rand() < 0.2 ? "#c9b8ff" : "#ffffff";
+          html += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="${fill}" opacity="${(0.3 + rand() * 0.7).toFixed(2)}"/>`;
+        }
+        document.getElementById("orb-stars").innerHTML = html;
+      }
+
+      function ringPoint(o, t) {
+        const c = Math.cos((o.rot * Math.PI) / 180);
+        const sn = Math.sin((o.rot * Math.PI) / 180);
+        const x = o.rx * Math.cos(t);
+        const y = o.ry * Math.sin(t);
+        return [200 + x * c - y * sn, 200 + x * sn + y * c];
+      }
+
+      // Each trail is a painted brush stroke: widest at its star and thinning to a hair at the tail, with a
+      // little wobble, a couple of stray bristles, and an overshoot that hooks around the star. Runs that
+      // pass behind the sphere go in a back layer that the sphere then covers.
+      function drawOrbits() {
+        let back = "";
+        let front = "";
+        const N = 240;
+        ORBITS.forEach((o, k) => {
+          const noise = (u, f) =>
+            Math.sin(u * 11 * f + k * 1.7) * 0.5 + Math.sin(u * 27 * f + k * 4.1) * 0.3 + Math.sin(u * 63 * f + k * 2.3) * 0.2;
+          const near = (t) => (o.front === 0 ? 1 : o.front * Math.sin(t));
+          const path = [];
+          for (let i = 0; i <= N; i++) {
+            const u = i / N;
+            path.push({ u, t: o.t0 + (o.t1 - o.t0) * u, p: ringPoint(o, o.t0 + (o.t1 - o.t0) * u) });
+          }
+          const normals = path.map((_, i) => {
+            const a = path[Math.max(0, i - 1)].p;
+            const b = path[Math.min(N, i + 1)].p;
+            const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+            return [-(b[1] - a[1]) / len, (b[0] - a[0]) / len];
+          });
+
+          // One strand along part of the trail, shifted sideways by `off` (in stroke widths)
+          const strand = (u0, u1, off, scale) => {
+            const run = [];
+            for (let i = 0; i <= N; i++) {
+              const { u, t, p } = path[i];
+              if (u < u0 || u > u1) continue;
+              const local = Math.sin((Math.PI * (u - u0)) / (u1 - u0));
+              const head = u < 0.04 ? 0.65 + (u / 0.04) * 0.35 : 1;
+              const tail = u > 0.8 ? Math.pow((1 - u) / 0.2, 0.8) : 1;
+              const body = o.w * head * (0.45 + 0.55 * (1 - u)) * tail * (1 + 0.18 * noise(u, 1));
+              const depth = near(t) >= 0 ? 1 : 0.6;
+              const w = Math.max(0.25, body * depth * scale * (scale < 1 ? local : 1));
+              const shift = off * o.w + 0.9 * noise(u, 0.6);
+              run.push({
+                p: [p[0] + normals[i][0] * shift, p[1] + normals[i][1] * shift],
+                w,
+                near: near(t) >= 0,
+              });
+            }
+            splitByDepth(run);
+          };
+          const splitByDepth = (pts) => {
+            let run = [];
+            const flush = () => {
+              if (run.length > 1) (run[0].near ? (f) => (front += f) : (f) => (back += f))(outline(run));
+            };
+            for (let i = 0; i < pts.length; i++) {
+              if (run.length && pts[i].near !== run[run.length - 1].near) {
+                run.push(pts[i]);
+                flush();
+                run = [pts[i - 1]];
+              }
+              run.push(pts[i]);
+            }
+            flush();
+          };
+
+          strand(0, 1, 0, 1);
+          strand(0.08, 0.5, 0.62, 0.28);
+          strand(0.3, 0.78, -0.6, 0.2);
+
+          // Overshoot: the brush carries on past the star and curls back around it
+          const [sx, sy] = path[0].p;
+          const [dx, dy] = [-normals[0][1], normals[0][0]];
+          const R = o.spark * 0.85;
+          const c = [sx + o.curl * R * -dy * -1, sy + o.curl * R * dx * -1];
+          const a0 = Math.atan2(sy - c[1], sx - c[0]);
+          const curl = [];
+          for (let i = 0; i <= 40; i++) {
+            const q = i / 40;
+            const a = a0 - o.curl * q * 3.3;
+            const r = R * (1 - 0.35 * q);
+            curl.push({ p: [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)], w: Math.max(0.25, o.w * 0.85 * Math.pow(1 - q, 1.1)) });
+          }
+          front += outline(curl);
+        });
+        document.getElementById("orbit-back").innerHTML = back;
+        document.getElementById("orbit-front").innerHTML = front;
+
+        // Flat painted four-point stars with slightly uneven arms
+        const star = (s, arms) => {
+          const [n, e, so, w] = arms.map((m) => s * m);
+          const k = s * 0.08;
+          const q = s * 0.3;
+          return (
+            `M0 ${-n}C${k} ${-q} ${q} ${-k} ${e} 0` +
+            `C${q} ${k} ${k} ${q} 0 ${so}` +
+            `C${-k} ${q} ${-q} ${k} ${-w} 0` +
+            `C${-q} ${-k} ${-k} ${-q} 0 ${-n}Z`
+          );
+        };
+        const sparkle = ([x, y], s, rot, color) => {
+          const arms = [1, 0.86, 1.08, 0.8];
+          return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot})">
+            <path d="${star(s, arms)}" fill="${color || "url(#spark-fill)"}"/>
+            ${color ? "" : `<path d="${star(s * 0.34, [1, 1, 1, 1])}" fill="#ffe2a8"/>`}
+          </g>`;
+        };
+        document.getElementById("orb-sparks").innerHTML =
+          ORBITS.map((o, i) => sparkle(ringPoint(o, o.t0), o.spark, [-12, 8, -6, 14][i % 4])).join("") +
+          TWINKLES.map(([x, y, s, color], i) => sparkle([x, y], s, (i * 17) % 30, color)).join("");
+      }
+
+      // Closed polygon around a polyline whose points carry their own width
+      function outline(run) {
+        const left = [];
+        const right = [];
+        for (let i = 0; i < run.length; i++) {
+          const a = run[Math.max(0, i - 1)].p;
+          const b = run[Math.min(run.length - 1, i + 1)].p;
+          const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+          const nx = -(b[1] - a[1]) / len;
+          const ny = (b[0] - a[0]) / len;
+          const [x, y] = run[i].p;
+          const h = run[i].w / 2;
+          left.push(`${(x + nx * h).toFixed(2)} ${(y + ny * h).toFixed(2)}`);
+          right.push(`${(x - nx * h).toFixed(2)} ${(y - ny * h).toFixed(2)}`);
+        }
+        return `<path d="M${left.join("L")}L${right.reverse().join("L")}Z"/>`;
+      }
+
+      // Facts per word, trimmed from the group's notes. `icon` is the medallion's index in highlight-icons.jpg
+      const HIGHLIGHTS = [
+        {
+          group: "China",
+          seal: "中",
+          words: [
+            ["Kung Fu", 0, ["Thousands of years old, with the Shaolin Temple as its most famous home.", "Many styles copy animals: the tiger, snake, crane and monkey."]],
+            ["Plum Blossom", 1, ["It blooms in the winter cold, a sign of courage and hope.", "One of the Four Gentlemen of Chinese art, beside orchid, bamboo and chrysanthemum."]],
+            ["Papercutting", 2, ["Over 1,500 years old, made for festivals and weddings.", "Listed by UNESCO as Intangible Cultural Heritage in 2009."]],
+            ["Hanfu", 3, ["Over 3,000 years of Han dress, restyled by every dynasty.", "Known for wide sleeves, crossed collars and long skirts."]],
+          ],
+        },
+        {
+          group: "Japan",
+          seal: "日",
+          words: [
+            ["Anime", { src: "assets/anime-icon.jpg", size: [1024, 578], c: [548, 282], r: 250 }, ["Pokémon has earned over $100 billion, more than Star Wars or Mickey Mouse.", "Hair colour hints at personality: red is fiery, blue is calm, pink is sweet."]],
+            ["Sushi", 5, ["Born in Southeast Asia around 500 B.C., it reached Japan through China.", "Nigiri began as a quick street snack in 1800s Tokyo, twice today's size."]],
+            ["Kimono", 6, ["Sleeve length once showed whether a woman was single or married.", "Cut in straight lines from one bolt of cloth, wasting almost nothing."]],
+            ["Origami", 7, ["The crane, its best-known shape, stands for luck and long life.", "Space engineers borrow its folds to pack solar panels."]],
+          ],
+        },
+      ];
+
+      // Medallion centers in highlight-icons.jpg (1280 x 720) and the radius cropped inside each gold ring
+      const ICON_CENTERS = [
+        [186, 192], [489, 192], [792, 192], [1094, 192],
+        [186, 497], [489, 497], [792, 497], [1094, 497],
+      ];
+      const ICON_R = 112;
+      const ICON_SHEET = [1280, 720];
+
+      function buildHighlights() {
+        const body = document.getElementById("hl-body");
+        body.innerHTML = HIGHLIGHTS.map(
+          ({ group, seal, words }) => `<section class="hl-group">
+            <h3 class="hl-label"><span class="hl-seal">${seal}</span>${group}</h3>
+            <div class="hl-cards">
+              ${words
+                .map(
+                  ([word, icon, facts]) => `<article class="card">
+                    <div class="card-icon${typeof icon === "object" ? " photo" : ""}" data-icon='${JSON.stringify(icon)}'></div>
+                    <div class="card-body">
+                      <div class="card-word">${word}</div>
+                      <ul class="card-facts">${facts.map((f) => `<li>${f}</li>`).join("")}</ul>
+                    </div>
+                  </article>`
+                )
+                .join("")}
+            </div>
+          </section>`
+        ).join("");
+
+        document.querySelectorAll(".card-icon").forEach((el) => {
+          const icon = JSON.parse(el.dataset.icon);
+          if (typeof icon === "object") {
+            const k = el.offsetWidth / (2 * icon.r);
+            el.style.setProperty("--src", `url("${icon.src}")`);
+            el.style.setProperty("--size", `${icon.size[0] * k}px ${icon.size[1] * k}px`);
+            el.style.setProperty("--pos", `${-(icon.c[0] - icon.r) * k}px ${-(icon.c[1] - icon.r) * k}px`);
+            return;
+          }
+          const [cx, cy] = ICON_CENTERS[icon];
+          const k = el.offsetWidth / (2 * ICON_R);
+          el.style.backgroundSize = `${ICON_SHEET[0] * k}px ${ICON_SHEET[1] * k}px`;
+          el.style.backgroundPosition = `${-(cx - ICON_R) * k}px ${-(cy - ICON_R) * k}px`;
+        });
+      }
+
+      buildHighlights();
+      sprinkleOrbStars();
+      drawOrbits();
+      loadCloud().then(() => (document.body.dataset.ready = "1"));
+    </script>
+  </body>
+</html>

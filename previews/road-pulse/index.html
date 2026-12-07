@@ -1,0 +1,910 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>ROAD PULSE — Minimal Kinetic</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700;800;900&family=JetBrains+Mono:wght@500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --asphalt: #0a0a0b;
+        --ink: #f5f5f5;
+        --muted: #7a7f8a;
+        --amber: #f5a623;
+        --font: "Be Vietnam Pro", system-ui, sans-serif;
+        --mono: "JetBrains Mono", ui-monospace, monospace;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--asphalt);
+        color: var(--ink);
+        font-family: var(--font);
+      }
+
+      /* Shared stage bg — scenes stay transparent so morph isn't a black flick */
+      #stage-bg {
+        position: absolute;
+        inset: 0;
+        background: var(--asphalt);
+        z-index: 0;
+      }
+
+      .scene {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: transparent;
+      }
+
+      #pros {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        z-index: 3;
+      }
+      #cover {
+        z-index: 2;
+      }
+
+      .soft-glow {
+        position: absolute;
+        width: 900px;
+        height: 900px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(245, 166, 35, 0.1), transparent 68%);
+        pointer-events: none;
+        filter: blur(8px);
+      }
+
+      .meta {
+        position: absolute;
+        top: 64px;
+        left: 96px;
+        right: 96px;
+        display: flex;
+        justify-content: space-between;
+        font-family: var(--mono);
+        font-size: 21px; /* was 14 → ×1.5 */
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .meta .accent {
+        color: var(--amber);
+      }
+
+      .hero {
+        position: absolute;
+        left: 96px;
+        top: 200px;
+        max-width: 1700px;
+        /* Room for Đ's left bar + mark overhang */
+        padding: 0.08em 0.06em 0.12em 0.1em;
+        margin: -0.08em -0.06em -0.12em -0.1em;
+      }
+
+      .hero h1 {
+        font-size: 222px; /* 148 × 1.5 */
+        font-weight: 900;
+        line-height: 1.05;
+        letter-spacing: -0.04em;
+        text-transform: uppercase;
+      }
+
+      .hero .sub {
+        margin-top: 28px;
+        font-size: 54px; /* 36 × 1.5 */
+        font-weight: 500;
+        color: var(--muted);
+        letter-spacing: -0.03em;
+        line-height: 1.25;
+      }
+
+      .char {
+        display: inline-block;
+        will-change: transform, opacity, filter;
+        /* Keep glyphs upright — stretch lives on the title block, not per-char rotate */
+        transform-origin: 50% 50%;
+      }
+      .char.space {
+        width: 0.28em;
+      }
+
+      /* Line wrappers only — no overflow:hidden (it crops Đ/Ư/Ộ). */
+      .line-mask {
+        display: block;
+      }
+
+      /* Whole-title stretch targets (slide morph) */
+      .stretch-block {
+        display: block;
+        transform-origin: 50% 50%;
+        will-change: transform, opacity;
+        backface-visibility: hidden;
+      }
+
+      .foot {
+        position: absolute;
+        left: 96px;
+        bottom: 64px;
+        font-family: var(--mono);
+        font-size: 21px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      /* Slide 2 */
+      .pros-left {
+        position: absolute;
+        left: 96px;
+        top: 200px;
+        width: 980px;
+      }
+
+      .pros-left h2 {
+        font-size: 162px; /* 108 × 1.5 */
+        font-weight: 900;
+        letter-spacing: -0.045em;
+        line-height: 1.05;
+        text-transform: uppercase;
+      }
+
+      .pros-left .lede {
+        margin-top: 36px;
+        font-size: 42px; /* 28 × 1.5 */
+        color: var(--muted);
+        max-width: 900px;
+        line-height: 1.35;
+        font-weight: 500;
+      }
+
+
+      .pros-list {
+        margin-top: 56px;
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+      }
+
+      .pro-item {
+        display: flex;
+        align-items: baseline;
+        gap: 22px;
+        font-size: 63px; /* 42 × 1.5 */
+        font-weight: 800;
+        letter-spacing: -0.035em;
+      }
+
+      .pro-item .bar {
+        width: 8px;
+        height: 0.72em;
+        background: var(--amber);
+        flex-shrink: 0;
+        transform-origin: bottom;
+      }
+
+      .plinth-stage {
+        position: absolute;
+        right: 80px;
+        bottom: 80px;
+        width: 700px;
+        height: 560px;
+      }
+
+      .studio {
+        position: absolute;
+        inset: 0;
+        border-radius: 20px;
+        background: #111214;
+        overflow: hidden;
+      }
+
+      model-viewer {
+        position: absolute;
+        inset: 12px 12px 36px;
+        width: calc(100% - 24px);
+        height: calc(100% - 48px);
+        --progress-bar-color: var(--amber);
+        --poster-color: transparent;
+        background: transparent;
+      }
+
+      .studio-caption {
+        position: absolute;
+        left: 24px;
+        bottom: 18px;
+        font-family: var(--mono);
+        font-size: 16px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+    </style>
+  </head>
+  <body>
+    <script type="application/hyperframes-slideshow+json">
+      {
+        "slides": [
+          {
+            "sceneId": "cover",
+            "notes": "Cover — Next từng nhịp: ĐƯỜNG → BỘ → phụ đề. Rồi Next sang slide 2.",
+            "fragments": [1.25, 1.95, 2.85]
+          },
+          {
+            "sceneId": "pros",
+            "notes": "Ưu điểm — Next từng dòng kinetic.",
+            "fragments": [11.2, 13.0, 14.8]
+          }
+        ]
+      }
+    </script>
+
+    <div
+      id="root"
+      data-composition-id="root"
+      data-start="0"
+      data-duration="18"
+      data-width="1920"
+      data-height="1080"
+      data-layout-allow-overflow
+      data-layout-allow-overlap
+      style="position: absolute; inset: 0; width: 1920px; height: 1080px"
+    >
+      <div id="stage-bg" aria-hidden="true"></div>
+
+      <!-- SLIDE 1 -->
+      <div
+        id="cover"
+        class="scene"
+        data-composition-id="cover"
+        data-start="0"
+        data-duration="8"
+        data-label="Cover"
+        data-width="1920"
+        data-height="1080"
+        data-layout-allow-overflow
+      >
+        <div class="soft-glow" style="right: -120px; top: 120px"></div>
+
+        <div class="meta clip" data-start="0" data-duration="8" data-track-index="1">
+          <span class="meta-left accent" id="cover-kicker">Road Pulse</span>
+          <span class="meta-right" id="cover-meta">01 / 02</span>
+        </div>
+
+        <div class="hero clip" data-start="0" data-duration="8" data-track-index="2">
+          <h1>
+            <span class="line-mask"><span id="line1" class="stretch-block" data-text="ĐƯỜNG"></span></span>
+            <span class="line-mask"><span id="line2" class="stretch-block" data-text="BỘ"></span></span>
+          </h1>
+          <div class="sub line-mask"><span id="cover-sub" data-text="Giao thông TP. Hồ Chí Minh"></span></div>
+        </div>
+
+        <div class="foot clip" data-start="0" data-duration="8" data-track-index="3">
+          <span id="cover-foot">Autoplay intro · R = replay · → = next</span>
+        </div>
+      </div>
+
+      <!-- SLIDE 2 -->
+      <div
+        id="pros"
+        class="scene"
+        data-composition-id="pros"
+        data-start="8"
+        data-duration="10"
+        data-label="Ưu điểm"
+        data-width="1920"
+        data-height="1080"
+        data-layout-allow-overflow
+        data-layout-allow-overlap
+      >
+        <div class="soft-glow" style="left: -200px; bottom: -200px; opacity: 0.7"></div>
+
+        <div class="meta clip" data-start="8" data-duration="10" data-track-index="1">
+          <span class="accent" id="pros-kicker">Phần 02</span>
+          <span id="pros-meta">02 / 02</span>
+        </div>
+
+        <div class="pros-left clip" data-start="8" data-duration="10" data-track-index="2">
+          <h2 class="line-mask"><span id="pros-title" class="stretch-block" data-text="ƯU ĐIỂM"></span></h2>
+          <p class="lede line-mask"><span id="pros-lede" data-text="Linh hoạt · phủ rộng · xương sống đô thị."></span></p>
+          <div class="pros-list">
+            <div class="pro-item" id="pro-1">
+              <span class="bar"></span><span class="pro-label" data-text="Linh hoạt"></span>
+            </div>
+            <div class="pro-item" id="pro-2">
+              <span class="bar"></span><span class="pro-label" data-text="Tận nơi"></span>
+            </div>
+            <div class="pro-item" id="pro-3">
+              <span class="bar"></span><span class="pro-label" data-text="Mạng lưới dày"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="plinth-stage clip" data-start="8" data-duration="10" data-track-index="3">
+          <div class="studio" id="studio">
+            <model-viewer
+              id="car"
+              src="assets/models/ToyCar.glb"
+              alt="Studio car"
+              camera-controls
+              auto-rotate
+              auto-rotate-delay="0"
+              rotation-per-second="26deg"
+              shadow-intensity="1.2"
+              exposure="1.85"
+              environment-image="legacy"
+              camera-orbit="40deg 68deg 95%"
+              field-of-view="28deg"
+              interaction-prompt="none"
+            ></model-viewer>
+            <div class="studio-caption">Studio · clearcoat</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+
+      function splitChars(el) {
+        const text = el.getAttribute("data-text") || el.textContent || "";
+        el.textContent = "";
+        const chars = [];
+        for (const ch of text) {
+          const span = document.createElement("span");
+          span.className = ch === " " ? "char space" : "char";
+          span.textContent = ch === " " ? "\u00a0" : ch;
+          el.appendChild(span);
+          chars.push(span);
+        }
+        return chars;
+      }
+
+      const coverLine1 = splitChars(document.getElementById("line1"));
+      const coverLine2 = splitChars(document.getElementById("line2"));
+      const coverSubChars = splitChars(document.getElementById("cover-sub"));
+      const prosTitleChars = splitChars(document.getElementById("pros-title"));
+      const prosLedeChars = splitChars(document.getElementById("pros-lede"));
+      const pro1Chars = splitChars(document.querySelector("#pro-1 .pro-label"));
+      const pro2Chars = splitChars(document.querySelector("#pro-2 .pro-label"));
+      const pro3Chars = splitChars(document.querySelector("#pro-3 .pro-label"));
+
+      const rootTl = gsap.timeline({ paused: true });
+      rootTl.to({}, { duration: 18 });
+      window.__timelines.root = rootTl;
+
+      function showCoverOnly() {
+        gsap.set("#pros", { opacity: 0, visibility: "hidden", pointerEvents: "none" });
+        gsap.set("#cover", { opacity: 1, visibility: "visible", pointerEvents: "auto" });
+      }
+      function showBothForMorph() {
+        // Cover on top while letters fly out, so outgoing text isn't buried
+        gsap.set("#cover", {
+          opacity: 1,
+          visibility: "visible",
+          pointerEvents: "none",
+          zIndex: 4,
+        });
+        gsap.set("#pros", {
+          opacity: 1,
+          visibility: "visible",
+          pointerEvents: "auto",
+          zIndex: 3,
+        });
+      }
+      function showProsOnly() {
+        // Always clear cover transforms so a killed morph can't leave smear ghosts
+        gsap.set(coverLetters, {
+          opacity: 1,
+          x: 0,
+          y: 0,
+          yPercent: 0,
+          rotateZ: 0,
+          scaleX: 1,
+          scaleY: 1,
+          clearProps: "scale,transform,filter",
+        });
+        gsap.set(coverChrome, { opacity: 1, x: 0, y: 0, clearProps: "transform" });
+        gsap.set("#pros", {
+          opacity: 1,
+          visibility: "visible",
+          pointerEvents: "auto",
+          zIndex: 3,
+        });
+        gsap.set("#cover", {
+          opacity: 0,
+          visibility: "hidden",
+          pointerEvents: "none",
+          zIndex: 2,
+        });
+      }
+
+      const coverLetters = [...coverLine1, ...coverLine2, ...coverSubChars];
+      const coverChrome = ["#cover-kicker", "#cover-meta", "#cover-foot"];
+
+      // ——— Cover: letter slam (style cũ) ———
+      const coverTl = gsap.timeline({ paused: true });
+      gsap.set([...coverLine1, ...coverLine2], {
+        opacity: 0,
+        yPercent: 110,
+        rotateZ: 6,
+        scale: 0.86,
+        transformOrigin: "50% 100%",
+      });
+      gsap.set(coverSubChars, { opacity: 0, yPercent: 80 });
+      gsap.set(coverChrome, { opacity: 0, y: 16 });
+
+      coverTl
+        .to("#cover-kicker", { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.15)
+        .to("#cover-meta", { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.2)
+        .to(
+          coverLine1,
+          {
+            opacity: 1,
+            yPercent: 0,
+            rotateZ: 0,
+            scale: 1,
+            duration: 0.7,
+            stagger: 0.045,
+            ease: "power4.out",
+          },
+          0.35
+        )
+        .to(
+          coverLine2,
+          {
+            opacity: 1,
+            yPercent: 0,
+            rotateZ: 0,
+            scale: 1,
+            duration: 0.7,
+            stagger: 0.05,
+            ease: "power4.out",
+          },
+          0.62
+        )
+        .to(
+          [...coverLine1, ...coverLine2],
+          { scale: 1.03, duration: 0.12, yoyo: true, repeat: 1, ease: "power2.out", stagger: 0.01 },
+          1.35
+        )
+        .to(
+          coverSubChars,
+          { opacity: 1, yPercent: 0, duration: 0.45, stagger: 0.012, ease: "power3.out" },
+          1.55
+        )
+        .to("#cover-foot", { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 2.0);
+
+      window.__timelines.cover = coverTl;
+
+      // ——— Pros: horizontal cartoon smear — lead pulls chain, no fade ———
+      const prosTl = gsap.timeline({ paused: true });
+      const coverTitleLetters = [...coverLine1, ...coverLine2];
+
+      gsap.set(["#line1", "#line2", "#pros-title"], {
+        opacity: 1,
+        scaleX: 1,
+        scaleY: 1,
+        x: 0,
+        y: 0,
+      });
+
+      // Incoming: offstage left, mild horizontal smear + spaced (readable, not white bars)
+      gsap.set(prosTitleChars, {
+        opacity: 1,
+        x: (i) => -780 + i * 28,
+        y: 0,
+        yPercent: 0,
+        scaleX: 1.65,
+        scaleY: 0.92,
+        rotateZ: 0,
+        transformOrigin: "0% 50%",
+      });
+      gsap.set(prosLedeChars, { opacity: 0, yPercent: 60 });
+      gsap.set([pro1Chars, pro2Chars, pro3Chars].flat(), {
+        opacity: 0,
+        yPercent: 100,
+      });
+      gsap.set(["#pro-1 .bar", "#pro-2 .bar", "#pro-3 .bar"], {
+        scaleY: 0,
+        transformOrigin: "50% 100%",
+      });
+      gsap.set(["#pros-kicker", "#pros-meta", "#studio"], { opacity: 0, y: 20 });
+
+      function slamLine(chars, at) {
+        prosTl.to(
+          chars,
+          {
+            opacity: 1,
+            yPercent: 0,
+            duration: 0.45,
+            stagger: 0.03,
+            ease: "power4.out",
+          },
+          at
+        );
+      }
+
+      const MORPH_END = 0.55; // snappy horizontal handoff
+
+      prosTl
+        // Cover: lead rockets right, pulls the chain (spacing opens, mild scaleX smear)
+        .fromTo(
+          coverTitleLetters,
+          {
+            opacity: 1,
+            x: 0,
+            y: 0,
+            yPercent: 0,
+            scaleX: 1,
+            scaleY: 1,
+            rotateZ: 0,
+            transformOrigin: "100% 50%",
+          },
+          {
+            opacity: 1,
+            x: (i) => 1100 + i * 36,
+            y: 0,
+            scaleX: 1.7,
+            scaleY: 0.9,
+            duration: 0.32,
+            stagger: { each: 0.022, from: "start", ease: "power1.in" },
+            ease: "power3.in",
+            immediateRender: false,
+          },
+          0
+        )
+        .fromTo(
+          coverSubChars,
+          { opacity: 1, x: 0, scaleX: 1, scaleY: 1 },
+          {
+            opacity: 1,
+            x: (i) => 900 + i * 14,
+            scaleX: 1.45,
+            scaleY: 0.94,
+            duration: 0.24,
+            stagger: { each: 0.008, from: "start" },
+            ease: "power2.in",
+            immediateRender: false,
+          },
+          0.03
+        )
+        .fromTo(
+          coverChrome,
+          { opacity: 1, x: 0 },
+          {
+            opacity: 1,
+            x: 520,
+            duration: 0.18,
+            ease: "power2.in",
+            stagger: 0.015,
+            immediateRender: false,
+          },
+          0
+        )
+        .fromTo(
+          ["#pros-kicker", "#pros-meta"],
+          { opacity: 1, x: -60 },
+          { opacity: 1, x: 0, duration: 0.22, ease: "power3.out", immediateRender: false },
+          0.12
+        )
+        // Pros title: from left, smeared, snaps to rest — no opacity fade
+        .fromTo(
+          prosTitleChars,
+          {
+            opacity: 1,
+            x: (i) => -780 + i * 28,
+            y: 0,
+            scaleX: 1.65,
+            scaleY: 0.92,
+            rotateZ: 0,
+            transformOrigin: "0% 50%",
+          },
+          {
+            opacity: 1,
+            x: 0,
+            scaleX: 1,
+            scaleY: 1,
+            duration: 0.34,
+            stagger: { each: 0.02, from: "start", ease: "power1.out" },
+            ease: "power3.out",
+            immediateRender: false,
+          },
+          0.1
+        )
+        .fromTo(
+          prosLedeChars,
+          { opacity: 0, yPercent: 36 },
+          {
+            opacity: 1,
+            yPercent: 0,
+            duration: 0.24,
+            stagger: 0.007,
+            ease: "power3.out",
+            immediateRender: false,
+          },
+          0.36
+        )
+        .fromTo(
+          "#studio",
+          { opacity: 0, x: 32 },
+          { opacity: 1, x: 0, duration: 0.28, ease: "power3.out", immediateRender: false },
+          0.2
+        );
+
+      // Fragments @ local 3.2 / 5.0 / 6.8
+      prosTl.to("#pro-1 .bar", { scaleY: 1, duration: 0.3, ease: "power3.out" }, 3.2);
+      slamLine(pro1Chars, 3.22);
+      prosTl.to("#pro-2 .bar", { scaleY: 1, duration: 0.3, ease: "power3.out" }, 5.0);
+      slamLine(pro2Chars, 5.02);
+      prosTl.to("#pro-3 .bar", { scaleY: 1, duration: 0.3, ease: "power3.out" }, 6.8);
+      slamLine(pro3Chars, 6.82);
+
+      window.__timelines.pros = prosTl;
+
+      let activeTween = null;
+      let seekLock = false;
+      let morphPlaying = false;
+
+      function rawSeek(tl, time) {
+        seekLock = true;
+        tl.seek(time, true);
+        seekLock = false;
+      }
+
+      function killActiveTween() {
+        if (!activeTween) return;
+        activeTween.kill();
+        activeTween = null;
+      }
+
+      function settleCoverForExit() {
+        // Drop intro `scale` so it can't fight scaleX/scaleY during smear
+        gsap.set(coverLetters, {
+          opacity: 1,
+          yPercent: 0,
+          x: 0,
+          y: 0,
+          rotateZ: 0,
+          clearProps: "scale,filter",
+          scaleX: 1,
+          scaleY: 1,
+          transformOrigin: "100% 50%",
+        });
+        gsap.set(["#line1", "#line2"], {
+          opacity: 1,
+          scaleX: 1,
+          scaleY: 1,
+          x: 0,
+          y: 0,
+        });
+        gsap.set(coverChrome, { opacity: 1, x: 0, y: 0 });
+      }
+
+      function finishMorphGate(localAfter) {
+        morphPlaying = false;
+        showProsOnly();
+        const to = Math.min(Math.max(localAfter, MORPH_END), 10);
+        rawSeek(prosTl, MORPH_END);
+        if (to <= MORPH_END + 0.02) return;
+        killActiveTween();
+        activeTween = prosTl.tweenFromTo(MORPH_END, to, {
+          ease: "none",
+          onComplete: () => {
+            activeTween = null;
+            rawSeek(prosTl, to);
+          },
+        });
+      }
+
+      function playProsTo(localTarget) {
+        const to = Math.min(Math.max(localTarget, 0), 10);
+        // Never leave a half-smeared cover on screen
+        if (morphPlaying) {
+          killActiveTween();
+          finishMorphGate(to);
+          return;
+        }
+        killActiveTween();
+        const from = prosTl.time();
+        if (to <= from + 0.02) {
+          rawSeek(prosTl, to);
+          if (to >= MORPH_END) showProsOnly();
+          return;
+        }
+        activeTween = prosTl.tweenFromTo(from, to, {
+          ease: "none",
+          onComplete: () => {
+            activeTween = null;
+            rawSeek(prosTl, to);
+            if (to >= MORPH_END) showProsOnly();
+          },
+        });
+      }
+
+      /** Enter slide 2: play smear to MORPH_END, hide cover, then continue to fragment */
+      function enterProsWithMorph(localTarget) {
+        killActiveTween();
+        morphPlaying = true;
+        settleCoverForExit();
+        showBothForMorph();
+        rawSeek(prosTl, 0);
+        gsap.set(prosTitleChars, {
+          opacity: 1,
+          yPercent: 0,
+          x: (i) => -780 + i * 28,
+          y: 0,
+          rotateZ: 0,
+          clearProps: "scale",
+          scaleX: 1.65,
+          scaleY: 0.92,
+          transformOrigin: "0% 50%",
+        });
+        gsap.set("#pros-title", { opacity: 1, scaleX: 1, scaleY: 1, x: 0, y: 0 });
+        gsap.set(prosLedeChars, { opacity: 0, yPercent: 60 });
+        gsap.set(["#pros-kicker", "#pros-meta"], { opacity: 1, x: -60, y: 0 });
+        gsap.set("#studio", { opacity: 0, x: 32, y: 0 });
+        gsap.set([pro1Chars, pro2Chars, pro3Chars].flat(), { opacity: 0, yPercent: 100 });
+        gsap.set(["#pro-1 .bar", "#pro-2 .bar", "#pro-3 .bar"], { scaleY: 0 });
+
+        const end = Math.max(localTarget, MORPH_END);
+        activeTween = prosTl.tweenFromTo(0, MORPH_END, {
+          ease: "none",
+          onComplete: () => {
+            activeTween = null;
+            finishMorphGate(end);
+          },
+        });
+      }
+
+      function patchPlayfulSeek(tl) {
+        const original = tl.seek.bind(tl);
+        tl.seek = function patchedSeek(time, suppressEvents) {
+          if (seekLock) return original(time, suppressEvents);
+          // Cover keeps playful seek; pros entry is owned by enterProsWithMorph
+          if (tl === prosTl) return original(time, suppressEvents);
+
+          const from = this.time();
+          const to = Number(time);
+          if (!Number.isFinite(to)) return original(time, suppressEvents);
+
+          if (to > from + 0.03) {
+            if (activeTween) {
+              activeTween.kill();
+              activeTween = null;
+            }
+            seekLock = true;
+            original(from, true);
+            seekLock = false;
+            activeTween = this.tweenFromTo(from, to, {
+              ease: "none",
+              onComplete: () => {
+                activeTween = null;
+                seekLock = true;
+                original(to, true);
+                seekLock = false;
+              },
+            });
+            return this;
+          }
+
+          if (activeTween && tl === coverTl) {
+            activeTween.kill();
+            activeTween = null;
+          }
+          return original(to, suppressEvents);
+        };
+      }
+
+      patchPlayfulSeek(coverTl);
+      patchPlayfulSeek(prosTl);
+
+      let lastRoot = -1;
+      function syncFromRoot() {
+        if (morphPlaying) return;
+        const t = rootTl.time();
+        if (Math.abs(t - lastRoot) < 0.0005) return;
+        const prev = lastRoot;
+        lastRoot = t;
+
+        if (t >= 8) {
+          const local = Math.min(Math.max(t - 8, 0), 10);
+          if (prev < 8) {
+            enterProsWithMorph(local);
+            return;
+          }
+          if (local >= MORPH_END) showProsOnly();
+          else showBothForMorph();
+          playProsTo(local);
+        } else {
+          showCoverOnly();
+          if (prev >= 8) {
+            gsap.set(coverLetters, { clearProps: "transform" });
+            gsap.set(["#line1", "#line2"], {
+              opacity: 1,
+              scaleX: 1,
+              scaleY: 1,
+              x: 0,
+              y: 0,
+            });
+            rawSeek(coverTl, 0);
+          }
+          // playful cover seek via patched seek
+          seekLock = false;
+          coverTl.seek(Math.min(Math.max(t, 0), 8));
+        }
+      }
+      rootTl.eventCallback("onUpdate", syncFromRoot);
+
+      showCoverOnly();
+      seekLock = true;
+      coverTl.seek(0, true);
+      seekLock = false;
+      lastRoot = 0;
+
+      function replayCoverIntro() {
+        killActiveTween();
+        morphPlaying = false;
+        showCoverOnly();
+        seekLock = true;
+        gsap.set(coverLetters, { clearProps: "scale,transform" });
+        gsap.set(["#line1", "#line2"], { opacity: 1, scaleX: 1, scaleY: 1, x: 0, y: 0 });
+        coverTl.seek(0, true);
+        seekLock = false;
+        activeTween = coverTl.tweenFromTo(0, 2.4, {
+          ease: "none",
+          onComplete: () => {
+            activeTween = null;
+          },
+        });
+      }
+
+      // After present finishes wiring, force a visible intro play once.
+      setTimeout(replayCoverIntro, 1100);
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "r" || e.key === "R") replayCoverIntro();
+      });
+
+      (function () {
+        const FPS = 30;
+        const totalSeconds = 18;
+        const scenes = [
+          { id: "cover", start: 0, duration: 8 },
+          { id: "pros", start: 8, duration: 10 },
+        ];
+        function postTimeline() {
+          parent.postMessage(
+            {
+              source: "hf-preview",
+              type: "timeline",
+              durationInFrames: totalSeconds * FPS,
+              scenes,
+            },
+            "*"
+          );
+        }
+        if (document.readyState === "complete") setTimeout(postTimeline, 300);
+        else window.addEventListener("load", () => setTimeout(postTimeline, 300));
+      })();
+    </script>
+  </body>
+</html>

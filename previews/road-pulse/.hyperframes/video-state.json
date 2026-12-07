@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "historyId": "e593471f-b2c2-40bd-9be8-5fa01c3a471f",
+  "currentRevision": null,
+  "pendingChanges": false,
+  "files": {
+    "AGENTS.md": {
+      "hash": "729e31835a21c7b42ee006e2aacc63016abc05d26883f871ad3bf206943f2cfb",
+      "content": "/Users/bin/.cache/hyperframes/history/e593471f-b2c2-40bd-9be8-5fa01c3a471f/blobs/72/729e31835a21c7b42ee006e2aacc63016abc05d26883f871ad3bf206943f2cfb"
+    },
+    "CLAUDE.md": {
+      "hash": "729e31835a21c7b42ee006e2aacc63016abc05d26883f871ad3bf206943f2cfb",
+      "content": "/Users/bin/.cache/hyperframes/history/e593471f-b2c2-40bd-9be8-5fa01c3a471f/blobs/72/729e31835a21c7b42ee006e2aacc63016abc05d26883f871ad3bf206943f2cfb"
+    },
+    "hyperframes.json": {
+      "hash": "c9583da2c45bd76f1130c855612d43b9af68476481351c68e22d75ccadf93562",
+      "content": "/Users/bin/.cache/hyperframes/history/e593471f-b2c2-40bd-9be8-5fa01c3a471f/blobs/c9/c9583da2c45bd76f1130c855612d43b9af68476481351c68e22d75ccadf93562"
+    },
+    "index.html": {
+      "hash": "1bf391c23a1757d4f274490317264481533c1fd9200ac2019a82d8042b3a4159",
+      "content": "/Users/bin/.cache/hyperframes/history/e593471f-b2c2-40bd-9be8-5fa01c3a471f/blobs/1b/1bf391c23a1757d4f274490317264481533c1fd9200ac2019a82d8042b3a4159"
+    },
+    "meta.json": {
+      "hash": "3ce9a252f2e950f14bfcaf08162f947723ea465bd31ec750c529710c659b84d2",
+      "content": "/Users/bin/.cache/hyperframes/history/e593471f-b2c2-40bd-9be8-5fa01c3a471f/blobs/3c/3ce9a252f2e950f14bfcaf08162f947723ea465bd31ec750c529710c659b84d2"
+    },
+    "package.json": {
+      "hash": "1a0084a51142f6966511e905c6c14f15d596d918e0b03bf5f5a5b04c893fd8b4",
+      "content": "/Users/bin/.cache/hyperframes/history/e593471f-b2c2-40bd-9be8-5fa01c3a471f/blobs/1a/1a0084a51142f6966511e905c6c14f15d596d918e0b03bf5f5a5b04c893fd8b4"
+    },
+    "assets/models/ToyCar.glb": {
+      "hash": "01a60862de55cd4b9f3acfab0b0def86451800f9c42467fcd61052c16cb9838c",
+      "content": "/Users/bin/.cache/hyperframes/history/e593471f-b2c2-40bd-9be8-5fa01c3a471f/blobs/01/01a60862de55cd4b9f3acfab0b0def86451800f9c42467fcd61052c16cb9838c"
+    }
+  },
+  "revisions": {},
+  "checks": {
+    "latest": {
+      "revision": null,
+      "id": "58e69f27-d120-42c1-b7b4-487c75234d42"
+    },
+    "revisions": {},
+    "unversioned": [
+      {
+        "id": "58e69f27-d120-42c1-b7b4-487c75234d42",
+        "scope": "project",
+        "report": "/Users/bin/Projects/slide-deck/previews/road-pulse/.hyperframes/artifacts/checks/58e69f27-d120-42c1-b7b4-487c75234d42.json",
+        "metadata": {
+          "ok": true,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 45000,
+            "cache": true,
+            "contrast": true,
+            "craft": true,
+            "strict": false,
+            "snapshots": false,
+            "safeZones": [
+              "tiktok",
+              "reels",
+              "shorts"
+            ],
+            "browserGpuMode": "auto",
+            "includeUnmounted": false
+          }
+        },
+        "createdAt": 1795051094007,
+        "contentHash": "47b3d9f3c4c687be0cb21d0e4eadf7e0599d75f7705968b33a22fc7b3e9d1b78",
+        "revision": null,
+        "inputFingerprint": "c5c2f4c0e7bac8fc2f414ea7025d501281407700bc360140a3c2e260f81a43f2",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  }
+}
